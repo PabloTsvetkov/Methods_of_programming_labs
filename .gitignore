@@ -1,0 +1,19 @@
+# Скомпилированные файлы
+*.exe
+*.out
+*.o
+*.obj
+
+# Сгенерированная документация Doxygen
+lab1/html/
+lab1/latex/
+lab2/html/
+lab2/latex/
+
+# Большие файлы данных
+aparts_*.txt
+out/
+
+# Excel/временные файлы
+*.tmp
+~$*

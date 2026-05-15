@@ -1,0 +1,104 @@
+Searching algorithms
+Computer systems are often used to store large amounts of data from which individual records must be retrieved according to some search criterion. Thus the efficient storage of data to facilitate fast searching is an important issue. In this section, we shall investigate the performance of some searching algorithms and the data structures which they use.
+Problem definition
+Given array A1,A2,…,An, compare function with 3 values – less, greater or equal and element B. 
+The task consists in finding the elements of the sequence in such a way that the condition
+ 				Ai = B.
+So, in general result is a set of values!
+
+
+Linear search
+Sequential (linear) search requires a consistent view of all records of the set, organized as an array.
+Example: (simplest implementation)
+template<class T> int linear_search(T a[], long size, T b)
+{
+  for (int i = 0; i < size; i++)
+  {
+    if (a[i] == b)
+      return i;
+  }
+  return -1;
+}
+//
+int i = linear_search (a, o, size-1 , b);
+while (i != -1)
+{
+	cout << "Element A[" << i << "] = " << a[i] << " found" << endl;
+	i = linear_search (a + i + 1, size-(i+2) , b);
+}
+
+Linear search modifications
+One possible improvement of the method is the transposition method: each request to a record is accompanied by a change of places of this and a previous record. As a result, the most frequently used records are gradually moved to the beginning of the array. This way while further searching of these elements they would be found faster.
+Example: (simplest implementation)
+template<class T> int transposition_linear_search(T a[], long left, long right, T b)
+{
+  for (int i = left; i < right; i++)
+  {
+      if (a[i] == b)
+	{
+		if (!i)
+		    return i;
+		swap(a[i], a[i - 1]);
+		return i-1;
+	}
+  }
+  return -1;
+}
+
+Linear search modifications
+Other possible improvement of the method is a method of moving to the beginning. In this method, each request to the record is accompanied by its movement to the beginning of the array. As a result, at the beginning of the array there is a record used for the last time.
+Example: (simplest implementation)
+template<class T> int transposition_linear_search(T a[], long left, long right, T b)
+{
+  for (int i = left; i < right; i++)
+  {
+      if (a[i] == b)
+	{
+		swap(a[i], a[left]);
+		return left;
+	}
+  }
+  return -1;
+}
+
+Linear search complexity
+Complexity (in worst case and in average) for linear search and its modifications is O(n).
+
+Binary search
+However, if our array is sorted in either ascending or descending order, we can obtain much better performance with an algorithm called binary search.
+Binary search is also called a search by dividing a segment by half or a dichotomy.
+At each step, we search for the middle of the segment by the formula
+mid = (left - right)/2.
+In case the required element is less than the element with the index mid, the right boundary of the considered segment moves to the place mid, otherwise – to the left border.
+If the desired element is equal to the element with the index mid, it is necessary to continue the search among the neighboring elements on the left and right until other elements met.
+This way the result is the left and right bounds of searching elements in array. In case of only one element left and right bounds are equal.
+
+Binary search
+
+Binary search
+Implementation (demo version)
+template<class T> int binary_search(T a[], int start, int end, const T& key)
+{
+    // Termination condition: start index greater than end index
+    if(start > end)
+        return -1;
+ 
+    // Find the middle element of the vector and use that for splitting
+    // the array into two pieces.
+    const int middle = start + ((end - start) / 2);
+
+    if(a[middle] == key)
+        return middle;
+    else if(a[middle] > key)
+        return binary_search(a, start, middle - 1, key);
+
+    return binary_search(a, middle + 1, end, key);
+}
+
+Binary search
+Complexity
+O(logn)
+
+
+Binary search requires a more complex program than our original search and thus for small n it may run slower than the simple linear search. 
+Thus at large n, log n is much smaller than n, consequently an O(log n) algorithm is much faster than an O(n) one.
