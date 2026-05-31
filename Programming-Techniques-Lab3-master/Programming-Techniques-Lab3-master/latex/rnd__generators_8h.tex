@@ -1,0 +1,30 @@
+\doxysection{rnd\+\_\+generators.\+h File Reference}
+\hypertarget{rnd__generators_8h}{}\label{rnd__generators_8h}\index{rnd\_generators.h@{rnd\_generators.h}}
+
+
+Генераторы псевдослучайных чисел  
+
+
+{\ttfamily \#include $<$vector$>$}\newline
+\doxysubsubsection*{Classes}
+\begin{DoxyCompactItemize}
+\item 
+class \mbox{\hyperlink{class_x_o_r_shift128}{XORShift128}}
+\begin{DoxyCompactList}\small\item\em Генератор на основе XOR-\/сдвигов \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{class_multiplicative_l_c_g}{Multiplicative\+LCG}}
+\begin{DoxyCompactList}\small\item\em Мультипликативный линейный конгруэнтный генератор \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{class_lagged_fibonacci}{Lagged\+Fibonacci}}
+\begin{DoxyCompactList}\small\item\em Генератор Фибоначчи с запаздыванием \end{DoxyCompactList}\item 
+class \mbox{\hyperlink{class_mersenne_twister}{Mersenne\+Twister}}
+\begin{DoxyCompactList}\small\item\em Эталонный генератор Mersenne Twister (MT19937-\/64) \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Генераторы псевдослучайных чисел 
+
+Содержит реализацию трёх модифицированных генераторов\+:
+\begin{DoxyItemize}
+\item \doxylink{class_x_o_r_shift128}{XORShift128}
+\item Multiplicative LCG
+\item Lagged Fibonacci А также эталонный генератор Mersenne Twister для сравнения 
+\end{DoxyItemize}

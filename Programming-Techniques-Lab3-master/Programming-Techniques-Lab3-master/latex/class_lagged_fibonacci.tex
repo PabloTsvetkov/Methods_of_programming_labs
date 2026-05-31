@@ -1,0 +1,108 @@
+\doxysection{Lagged\+Fibonacci Class Reference}
+\hypertarget{class_lagged_fibonacci}{}\label{class_lagged_fibonacci}\index{LaggedFibonacci@{LaggedFibonacci}}
+
+
+Генератор Фибоначчи с запаздыванием  
+
+
+
+
+{\ttfamily \#include $<$rnd\+\_\+generators.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_lagged_fibonacci_a4dc5513ef54b99f3761671c4494b113f}{Lagged\+Fibonacci}} (unsigned int seed=123456789, int l1=55, int l2=24)
+\begin{DoxyCompactList}\small\item\em Конструктор \end{DoxyCompactList}\item 
+unsigned int \mbox{\hyperlink{class_lagged_fibonacci_af124ce5c8a61b33ff013031bfd484fbe}{next}} ()
+\begin{DoxyCompactList}\small\item\em Генерация 32-\/битного числа \end{DoxyCompactList}\item 
+double \mbox{\hyperlink{class_lagged_fibonacci_a8d140c3df14bf6c320d6037f0cc9b37e}{next\+Double}} ()
+\begin{DoxyCompactList}\small\item\em Генерация числа с плавающей точкой \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{class_lagged_fibonacci_a9aa92d530379bfa0107b154be76023dd}{next\+Int}} (int min, int max)
+\begin{DoxyCompactList}\small\item\em Генерация целого числа в заданном диапазоне \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Генератор Фибоначчи с запаздыванием 
+
+Модификация\+: улучшенная инициализация через LCG, выбраны оптимальные числа (55, 24) 
+
+\label{doc-constructors}
+\Hypertarget{class_lagged_fibonacci_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_lagged_fibonacci_a4dc5513ef54b99f3761671c4494b113f}\index{LaggedFibonacci@{LaggedFibonacci}!LaggedFibonacci@{LaggedFibonacci}}
+\index{LaggedFibonacci@{LaggedFibonacci}!LaggedFibonacci@{LaggedFibonacci}}
+\doxysubsubsection{\texorpdfstring{LaggedFibonacci()}{LaggedFibonacci()}}
+{\footnotesize\ttfamily \label{class_lagged_fibonacci_a4dc5513ef54b99f3761671c4494b113f} 
+Lagged\+Fibonacci\+::\+Lagged\+Fibonacci (\begin{DoxyParamCaption}\item[{unsigned int}]{seed}{ = {\ttfamily 123456789}, }\item[{int}]{l1}{ = {\ttfamily 55}, }\item[{int}]{l2}{ = {\ttfamily 24}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Конструктор 
+
+
+\begin{DoxyParams}{Parameters}
+{\em seed} & Начальное значение (по умолчанию 123456789) \\
+\hline
+{\em l1} & Первый лаг (по умолчанию 55) \\
+\hline
+{\em l2} & Второй лаг (по умолчанию 24) \\
+\hline
+\end{DoxyParams}
+
+
+\label{doc-func-members}
+\Hypertarget{class_lagged_fibonacci_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_lagged_fibonacci_af124ce5c8a61b33ff013031bfd484fbe}\index{LaggedFibonacci@{LaggedFibonacci}!next@{next}}
+\index{next@{next}!LaggedFibonacci@{LaggedFibonacci}}
+\doxysubsubsection{\texorpdfstring{next()}{next()}}
+{\footnotesize\ttfamily \label{class_lagged_fibonacci_af124ce5c8a61b33ff013031bfd484fbe} 
+unsigned int Lagged\+Fibonacci\+::next (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация 32-\/битного числа 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, UINT32\+\_\+\+MAX\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_lagged_fibonacci_a8d140c3df14bf6c320d6037f0cc9b37e}\index{LaggedFibonacci@{LaggedFibonacci}!nextDouble@{nextDouble}}
+\index{nextDouble@{nextDouble}!LaggedFibonacci@{LaggedFibonacci}}
+\doxysubsubsection{\texorpdfstring{nextDouble()}{nextDouble()}}
+{\footnotesize\ttfamily \label{class_lagged_fibonacci_a8d140c3df14bf6c320d6037f0cc9b37e} 
+double Lagged\+Fibonacci\+::next\+Double (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация числа с плавающей точкой 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, 1\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_lagged_fibonacci_a9aa92d530379bfa0107b154be76023dd}\index{LaggedFibonacci@{LaggedFibonacci}!nextInt@{nextInt}}
+\index{nextInt@{nextInt}!LaggedFibonacci@{LaggedFibonacci}}
+\doxysubsubsection{\texorpdfstring{nextInt()}{nextInt()}}
+{\footnotesize\ttfamily \label{class_lagged_fibonacci_a9aa92d530379bfa0107b154be76023dd} 
+int Lagged\+Fibonacci\+::next\+Int (\begin{DoxyParamCaption}\item[{int}]{min}{, }\item[{int}]{max}{}\end{DoxyParamCaption})}
+
+
+
+Генерация целого числа в заданном диапазоне 
+
+
+\begin{DoxyParams}{Parameters}
+{\em min} & Минимальное значение \\
+\hline
+{\em max} & Максимальное значение \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}min, max\mbox{]} 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{rnd__generators_8h}{rnd\+\_\+generators.\+h}}\item 
+\mbox{\hyperlink{rnd__generators_8cpp}{rnd\+\_\+generators.\+cpp}}\end{DoxyCompactItemize}

@@ -1,0 +1,104 @@
+\doxysection{Multiplicative\+LCG Class Reference}
+\hypertarget{class_multiplicative_l_c_g}{}\label{class_multiplicative_l_c_g}\index{MultiplicativeLCG@{MultiplicativeLCG}}
+
+
+Мультипликативный линейный конгруэнтный генератор  
+
+
+
+
+{\ttfamily \#include $<$rnd\+\_\+generators.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_multiplicative_l_c_g_a0eb94b6d2ef447295b8a1ad176c2f92a}{Multiplicative\+LCG}} (unsigned long long seed=123456789)
+\begin{DoxyCompactList}\small\item\em Конструктор \end{DoxyCompactList}\item 
+unsigned long long \mbox{\hyperlink{class_multiplicative_l_c_g_a2c1ff0a46943460a38a367ed507b3704}{next}} ()
+\begin{DoxyCompactList}\small\item\em Генерация 64-\/битного числа \end{DoxyCompactList}\item 
+double \mbox{\hyperlink{class_multiplicative_l_c_g_a28c79bbabb0cede206c74684320a1661}{next\+Double}} ()
+\begin{DoxyCompactList}\small\item\em Генерация числа с плавающей точкой \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{class_multiplicative_l_c_g_a7d8a87c831662a0233177be5bd792ac8}{next\+Int}} (int min, int max)
+\begin{DoxyCompactList}\small\item\em Генерация целого числа в заданном диапазоне \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Мультипликативный линейный конгруэнтный генератор 
+
+Модификация классического LCG\+: используется только умножение, отсутствие сложения ускоряет генерацию 
+
+\label{doc-constructors}
+\Hypertarget{class_multiplicative_l_c_g_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_multiplicative_l_c_g_a0eb94b6d2ef447295b8a1ad176c2f92a}\index{MultiplicativeLCG@{MultiplicativeLCG}!MultiplicativeLCG@{MultiplicativeLCG}}
+\index{MultiplicativeLCG@{MultiplicativeLCG}!MultiplicativeLCG@{MultiplicativeLCG}}
+\doxysubsubsection{\texorpdfstring{MultiplicativeLCG()}{MultiplicativeLCG()}}
+{\footnotesize\ttfamily \label{class_multiplicative_l_c_g_a0eb94b6d2ef447295b8a1ad176c2f92a} 
+Multiplicative\+LCG\+::\+Multiplicative\+LCG (\begin{DoxyParamCaption}\item[{unsigned long long}]{seed}{ = {\ttfamily 123456789}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Конструктор 
+
+
+\begin{DoxyParams}{Parameters}
+{\em seed} & Начальное значение (по умолчанию 123456789) \\
+\hline
+\end{DoxyParams}
+
+
+\label{doc-func-members}
+\Hypertarget{class_multiplicative_l_c_g_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_multiplicative_l_c_g_a2c1ff0a46943460a38a367ed507b3704}\index{MultiplicativeLCG@{MultiplicativeLCG}!next@{next}}
+\index{next@{next}!MultiplicativeLCG@{MultiplicativeLCG}}
+\doxysubsubsection{\texorpdfstring{next()}{next()}}
+{\footnotesize\ttfamily \label{class_multiplicative_l_c_g_a2c1ff0a46943460a38a367ed507b3704} 
+unsigned long long Multiplicative\+LCG\+::next (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация 64-\/битного числа 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, UINT64\+\_\+\+MAX\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_multiplicative_l_c_g_a28c79bbabb0cede206c74684320a1661}\index{MultiplicativeLCG@{MultiplicativeLCG}!nextDouble@{nextDouble}}
+\index{nextDouble@{nextDouble}!MultiplicativeLCG@{MultiplicativeLCG}}
+\doxysubsubsection{\texorpdfstring{nextDouble()}{nextDouble()}}
+{\footnotesize\ttfamily \label{class_multiplicative_l_c_g_a28c79bbabb0cede206c74684320a1661} 
+double Multiplicative\+LCG\+::next\+Double (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация числа с плавающей точкой 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, 1\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_multiplicative_l_c_g_a7d8a87c831662a0233177be5bd792ac8}\index{MultiplicativeLCG@{MultiplicativeLCG}!nextInt@{nextInt}}
+\index{nextInt@{nextInt}!MultiplicativeLCG@{MultiplicativeLCG}}
+\doxysubsubsection{\texorpdfstring{nextInt()}{nextInt()}}
+{\footnotesize\ttfamily \label{class_multiplicative_l_c_g_a7d8a87c831662a0233177be5bd792ac8} 
+int Multiplicative\+LCG\+::next\+Int (\begin{DoxyParamCaption}\item[{int}]{min}{, }\item[{int}]{max}{}\end{DoxyParamCaption})}
+
+
+
+Генерация целого числа в заданном диапазоне 
+
+
+\begin{DoxyParams}{Parameters}
+{\em min} & Минимальное значение \\
+\hline
+{\em max} & Максимальное значение \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}min, max\mbox{]} 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{rnd__generators_8h}{rnd\+\_\+generators.\+h}}\item 
+\mbox{\hyperlink{rnd__generators_8cpp}{rnd\+\_\+generators.\+cpp}}\end{DoxyCompactItemize}

@@ -1,0 +1,44 @@
+\doxysection{statistic\+\_\+tests.\+h}
+\hypertarget{statistic__tests_8h_source}{}\label{statistic__tests_8h_source}\mbox{\hyperlink{statistic__tests_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ STATISTIC\_TESTS\_H}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ STATISTIC\_TESTS\_H}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_statistics}{Statistics}}\ \{}
+\DoxyCodeLine{00013\ \ \ \ \ \textcolor{keywordtype}{double}\ mean;}
+\DoxyCodeLine{00014\ \ \ \ \ \textcolor{keywordtype}{double}\ stdDev;}
+\DoxyCodeLine{00015\ \ \ \ \ \textcolor{keywordtype}{double}\ cv;}
+\DoxyCodeLine{00016\ \ \ \ \ \textcolor{keywordtype}{double}\ chiSquare;}
+\DoxyCodeLine{00017\ \ \ \ \ \textcolor{keywordtype}{bool}\ isUniform;}
+\DoxyCodeLine{00018\ \};}
+\DoxyCodeLine{00019\ }
+\DoxyCodeLine{00020\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_n_i_s_t_result}{NISTResult}}\ \{}
+\DoxyCodeLine{00021\ \ \ \ \ std::string\ name;}
+\DoxyCodeLine{00022\ \ \ \ \ \textcolor{keywordtype}{double}\ pValue;}
+\DoxyCodeLine{00023\ \ \ \ \ \textcolor{keywordtype}{bool}\ passed;}
+\DoxyCodeLine{00024\ \};}
+\DoxyCodeLine{00025\ }
+\DoxyCodeLine{00026\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_statistical_analyzer}{StatisticalAnalyzer}}\ \{}
+\DoxyCodeLine{00027\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00028\ \ \ \ \ \textcolor{keyword}{static}\ \mbox{\hyperlink{struct_statistics}{Statistics}}\ analyze(\textcolor{keyword}{const}\ std::vector<double>\&\ data,\ \textcolor{keywordtype}{int}\ numBins\ =\ 20);}
+\DoxyCodeLine{00029\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ printStatistics(\textcolor{keyword}{const}\ std::vector<double>\&\ data,\ \textcolor{keyword}{const}\ std::string\&\ name);}
+\DoxyCodeLine{00030\ \};}
+\DoxyCodeLine{00031\ }
+\DoxyCodeLine{00032\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_n_i_s_t_tests}{NISTTests}}\ \{}
+\DoxyCodeLine{00033\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00034\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ frequencyTest(\textcolor{keyword}{const}\ std::vector<double>\&\ data);}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ blockFrequencyTest(\textcolor{keyword}{const}\ std::vector<double>\&\ data,\ \textcolor{keywordtype}{int}\ blockSize\ =\ 100);}
+\DoxyCodeLine{00036\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ runsTest(\textcolor{keyword}{const}\ std::vector<double>\&\ data);}
+\DoxyCodeLine{00037\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ longestRunTest(\textcolor{keyword}{const}\ std::vector<double>\&\ data);}
+\DoxyCodeLine{00038\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ overlappingTemplateTest(\textcolor{keyword}{const}\ std::vector<double>\&\ data,\ \textcolor{keywordtype}{int}\ m\ =\ 9);}
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ runAllTests(\textcolor{keyword}{const}\ std::vector<double>\&\ data,\ \textcolor{keyword}{const}\ std::string\&\ generatorName);}
+\DoxyCodeLine{00040\ \};}
+\DoxyCodeLine{00041\ }
+\DoxyCodeLine{00042\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

@@ -9,7 +9,6 @@
 #include <sstream>    // stringstream — поток на основе строки (парсинг строки)
 #include <string>     // std::string — динамическая строка
 #include <vector>     // std::vector — динамический массив (с автоматическим ростом)
-#include <algorithm>  // std::swap (а также sort, max, min — здесь нужен swap)
 #include <chrono>     // std::chrono — точные часы для замера времени
 
 using namespace std;  // чтобы писать cout, vector, string без префикса std::
@@ -136,9 +135,12 @@ void bubbleSort(vector<Apartment> &apartments)
         {
             if (apartments[j + 1] < apartments[j])  // соседи в неправильном порядке?
             {
-                swap(apartments[j], apartments[j + 1]);  // меняем местами
-                //   ^^^^^^^^^^^^^^ std::swap — обменивает значения двух переменных
-                //   через временную переменную (или move-операции для современных типов)
+                // Обмен через третью переменную: классический способ.
+                // tmp — временная копия левого элемента.
+                // Затем перезаписываем левый правым, правый — сохранённым tmp.
+                Apartment tmp = apartments[j];         // шаг 1: сохраняем j
+                apartments[j] = apartments[j + 1];    // шаг 2: j ← j+1
+                apartments[j + 1] = tmp;               // шаг 3: j+1 ← старый j
                 swapped = true;       // зафиксировали, что был обмен
             }
         }
@@ -200,8 +202,10 @@ void quickSort(Apartment *a, long N)
         // Если индексы еще не пересеклись — нашли пару, которую нужно поменять.
         if (i <= j)
         {
-            swap(a[i], a[j]);     // обмен
-            i++;                  // и сразу сдвигаемся: иначе на равных pivot
+            Apartment tmp = a[i]; // обмен через третью переменную
+            a[i] = a[j];
+            a[j] = tmp;
+            i++;                  // сдвигаемся: иначе на равных pivot
             j--;                  // элементах будет бесконечный цикл
         }
     } while (i <= j);             // повторяем, пока индексы не пересеклись

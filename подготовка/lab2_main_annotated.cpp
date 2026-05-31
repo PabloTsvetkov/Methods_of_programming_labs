@@ -84,7 +84,8 @@ vector<Apartment> linearSearch(const vector<Apartment> &a, const string &key)
 // ============================================================================
 // 2) БИНАРНОЕ ДЕРЕВО ПОИСКА (BST)
 // Правило: левый потомок < узла, правый ≥ узла.
-// При дубликатах все они образуют ПРАВУЮ цепочку → searchAll работает за O(k+log n).
+// Равные ключи при вставке идут вправо. В searchAll ниже сделан более надежный
+// рекурсивный поиск: если нашли равный ключ, добавляем его и проверяем оба поддерева.
 // ============================================================================
 struct BSTNode
 {
@@ -127,17 +128,29 @@ BSTNode *bstSearch(BSTNode *node, const string &key)
 }
 
 // ----- поиск ВСЕХ вхождений (ключевая функция лабы) --------------------------
+void bstSearchAllRec(BSTNode *node, const string &key, vector<Apartment> &result)
+{
+    if (node == nullptr) return;           // пустое поддерево — выход
+
+    if (key < node->key)
+        bstSearchAllRec(node->left, key, result);   // все подходящие могут быть только слева
+    else if (key > node->key)
+        bstSearchAllRec(node->right, key, result);  // все подходящие могут быть только справа
+    else
+    {
+        result.push_back(node->value);        // текущий узел подходит
+        bstSearchAllRec(node->left, key, result);
+        bstSearchAllRec(node->right, key, result);
+        // При равном ключе проверяем обе стороны. Для обычного BST это немного
+        // осторожнее, чем нужно, зато логика совпадает с RBT, где после поворотов
+        // равные ключи могут оказаться не только в правой цепочке.
+    }
+}
+
 vector<Apartment> bstSearchAll(BSTNode *root, const string &key)
 {
     vector<Apartment> result;
-    BSTNode *tmp = root;                  // начинаем спуск от корня
-    while (tmp)                            // пока есть куда идти
-    {
-        BSTNode *cur = bstSearch(tmp, key);  // ищем ближайший узел с этим ключом
-        if (!cur) break;                      // не нашли — выходим
-        result.push_back(cur->value);         // записали найденный
-        tmp = cur->right;                     // ТРЮК: дубликаты лежат в правом поддереве cur
-    }
+    bstSearchAllRec(root, key, result);    // result передается по ссылке и заполняется внутри
     return result;
 }
 
@@ -306,18 +319,29 @@ RBNode *rbSearch(RBNode *node, const string &key)
     return rbSearch(node->right, key);
 }
 
-// ----- ПОИСК ВСЕХ ВХОЖДЕНИЙ В RBT (тот же трюк, что в BST) -------------------
+// ----- ПОИСК ВСЕХ ВХОЖДЕНИЙ В RBT -------------------------------------------
+void rbSearchAllRec(RBNode *node, const string &key, vector<Apartment> &result)
+{
+    if (node == NIL) return;               // в RBT пустой ребенок — это NIL, а не nullptr
+
+    if (key < node->key)
+        rbSearchAllRec(node->left, key, result);
+    else if (key > node->key)
+        rbSearchAllRec(node->right, key, result);
+    else
+    {
+        result.push_back(node->value);
+        rbSearchAllRec(node->left, key, result);
+        rbSearchAllRec(node->right, key, result);
+        // ВАЖНО: в RBT повороты могут переместить равные ключи так, что они будут
+        // не только справа. Поэтому при совпадении проверяем оба поддерева.
+    }
+}
+
 vector<Apartment> rbSearchAll(RBNode *root, const string &key)
 {
     vector<Apartment> result;
-    RBNode *tmp = root;
-    while (tmp != NIL)
-    {
-        RBNode *cur = rbSearch(tmp, key);
-        if (cur == NIL) break;
-        result.push_back(cur->value);
-        tmp = cur->right;                  // дубликаты — в правом поддереве
-    }
+    rbSearchAllRec(root, key, result);
     return result;
 }
 
@@ -445,7 +469,27 @@ void RunSearch(long n)
     for (auto &apt : apartments)
         mm.insert({apt.owner, apt});            // {ключ, значение} — pair
 
-    cout << endl << "n=" << n << "  collisions=" << collisionCount << endl;
+    // ----- ПРОВЕРКА КОРРЕКТНОСТИ: ВСЕ МЕТОДЫ ДОЛЖНЫ НАЙТИ ОДИНАКОВОЕ КОЛИЧЕСТВО -----
+    int linearCount = (int)linearSearch(apartments, key).size();
+    int bstCount = (int)bstSearchAll(bstRoot, key).size();
+    int rbCount = (int)rbSearchAll(rbRoot, key).size();
+    int hashCount = (int)hashSearchAll(key).size();
+
+    int mmCount = 0;
+    auto checkRange = mm.equal_range(key);
+    for (auto it = checkRange.first; it != checkRange.second; ++it)
+        mmCount++;
+
+    cout << endl << "n=" << n << "  collisions=" << collisionCount << "  found=" << linearCount << endl;
+    if (linearCount != bstCount || linearCount != rbCount || linearCount != hashCount || linearCount != mmCount)
+    {
+        cout << "Warning: different result counts: "
+             << "linear=" << linearCount << " "
+             << "bst=" << bstCount << " "
+             << "rbt=" << rbCount << " "
+             << "hash=" << hashCount << " "
+             << "multimap=" << mmCount << endl;
+    }
 
     float t;                                    // суммарное время по 5 прогонам
 
@@ -530,6 +574,9 @@ int main()
     for (int i = 0; i < (int)sizes.size(); i++)
         //          ^^^^^ явное приведение size_t → int, чтобы не было warning
         RunSearch(sizes[i]);
+
+    hashClear();                                // очищаем хэш-таблицу после последнего размера
+    delete NIL;                                 // NIL создавался через new, значит удаляем вручную
 
     return 0;
 }

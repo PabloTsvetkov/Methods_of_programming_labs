@@ -1,0 +1,104 @@
+\doxysection{Mersenne\+Twister Class Reference}
+\hypertarget{class_mersenne_twister}{}\label{class_mersenne_twister}\index{MersenneTwister@{MersenneTwister}}
+
+
+Эталонный генератор Mersenne Twister (MT19937-\/64)  
+
+
+
+
+{\ttfamily \#include $<$rnd\+\_\+generators.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_mersenne_twister_ab2bfbfabe80c227c7e35306f3f0382b7}{Mersenne\+Twister}} (unsigned int seed=123456789)
+\begin{DoxyCompactList}\small\item\em Конструктор \end{DoxyCompactList}\item 
+unsigned long long \mbox{\hyperlink{class_mersenne_twister_aba0f73c6eafe2e61f9978ab5dc0176bf}{next}} ()
+\begin{DoxyCompactList}\small\item\em Генерация 64-\/битного числа \end{DoxyCompactList}\item 
+double \mbox{\hyperlink{class_mersenne_twister_afadfc6d9e6d03f526491dc9e6e11d711}{next\+Double}} ()
+\begin{DoxyCompactList}\small\item\em Генерация числа с плавающей точкой \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{class_mersenne_twister_a528ee5c7aba9b3727db0866c12c5cbf6}{next\+Int}} (int min, int max)
+\begin{DoxyCompactList}\small\item\em Генерация целого числа в заданном диапазоне \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Эталонный генератор Mersenne Twister (MT19937-\/64) 
+
+Используется для сравнения с модифицированными генераторами. Период\+: 2\texorpdfstring{$^\wedge$}{\string^}19937 -\/ 1 
+
+\label{doc-constructors}
+\Hypertarget{class_mersenne_twister_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_mersenne_twister_ab2bfbfabe80c227c7e35306f3f0382b7}\index{MersenneTwister@{MersenneTwister}!MersenneTwister@{MersenneTwister}}
+\index{MersenneTwister@{MersenneTwister}!MersenneTwister@{MersenneTwister}}
+\doxysubsubsection{\texorpdfstring{MersenneTwister()}{MersenneTwister()}}
+{\footnotesize\ttfamily \label{class_mersenne_twister_ab2bfbfabe80c227c7e35306f3f0382b7} 
+Mersenne\+Twister\+::\+Mersenne\+Twister (\begin{DoxyParamCaption}\item[{unsigned int}]{seed}{ = {\ttfamily 123456789}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Конструктор 
+
+
+\begin{DoxyParams}{Parameters}
+{\em seed} & Начальное значение (по умолчанию 123456789) \\
+\hline
+\end{DoxyParams}
+
+
+\label{doc-func-members}
+\Hypertarget{class_mersenne_twister_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_mersenne_twister_aba0f73c6eafe2e61f9978ab5dc0176bf}\index{MersenneTwister@{MersenneTwister}!next@{next}}
+\index{next@{next}!MersenneTwister@{MersenneTwister}}
+\doxysubsubsection{\texorpdfstring{next()}{next()}}
+{\footnotesize\ttfamily \label{class_mersenne_twister_aba0f73c6eafe2e61f9978ab5dc0176bf} 
+unsigned long long Mersenne\+Twister\+::next (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация 64-\/битного числа 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, UINT64\+\_\+\+MAX\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_mersenne_twister_afadfc6d9e6d03f526491dc9e6e11d711}\index{MersenneTwister@{MersenneTwister}!nextDouble@{nextDouble}}
+\index{nextDouble@{nextDouble}!MersenneTwister@{MersenneTwister}}
+\doxysubsubsection{\texorpdfstring{nextDouble()}{nextDouble()}}
+{\footnotesize\ttfamily \label{class_mersenne_twister_afadfc6d9e6d03f526491dc9e6e11d711} 
+double Mersenne\+Twister\+::next\+Double (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация числа с плавающей точкой 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, 1\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_mersenne_twister_a528ee5c7aba9b3727db0866c12c5cbf6}\index{MersenneTwister@{MersenneTwister}!nextInt@{nextInt}}
+\index{nextInt@{nextInt}!MersenneTwister@{MersenneTwister}}
+\doxysubsubsection{\texorpdfstring{nextInt()}{nextInt()}}
+{\footnotesize\ttfamily \label{class_mersenne_twister_a528ee5c7aba9b3727db0866c12c5cbf6} 
+int Mersenne\+Twister\+::next\+Int (\begin{DoxyParamCaption}\item[{int}]{min}{, }\item[{int}]{max}{}\end{DoxyParamCaption})}
+
+
+
+Генерация целого числа в заданном диапазоне 
+
+
+\begin{DoxyParams}{Parameters}
+{\em min} & Минимальное значение \\
+\hline
+{\em max} & Максимальное значение \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}min, max\mbox{]} 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{rnd__generators_8h}{rnd\+\_\+generators.\+h}}\item 
+\mbox{\hyperlink{rnd__generators_8cpp}{rnd\+\_\+generators.\+cpp}}\end{DoxyCompactItemize}

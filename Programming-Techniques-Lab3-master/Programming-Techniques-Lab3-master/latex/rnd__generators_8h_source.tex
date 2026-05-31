@@ -1,0 +1,77 @@
+\doxysection{rnd\+\_\+generators.\+h}
+\hypertarget{rnd__generators_8h_source}{}\label{rnd__generators_8h_source}\mbox{\hyperlink{rnd__generators_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00011\ }
+\DoxyCodeLine{00012\ \textcolor{preprocessor}{\#ifndef\ RND\_GENERATORS\_H}}
+\DoxyCodeLine{00013\ \textcolor{preprocessor}{\#define\ RND\_GENERATORS\_H}}
+\DoxyCodeLine{00014\ }
+\DoxyCodeLine{00015\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00016\ }
+\DoxyCodeLine{00024\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_x_o_r_shift128_a6587e13faca112fe448e6b84bd4a0f73}{XORShift128}}\ \{}
+\DoxyCodeLine{00025\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00026\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ x,\ y,\ z,\ w;\ \ \textcolor{comment}{//\ Состояния\ генератора}}
+\DoxyCodeLine{00027\ \ \ \ \ }
+\DoxyCodeLine{00028\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00033\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{class_x_o_r_shift128_a6587e13faca112fe448e6b84bd4a0f73}{XORShift128}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ seed\ =\ 123456789);}
+\DoxyCodeLine{00034\ \ \ \ \ }
+\DoxyCodeLine{00039\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_x_o_r_shift128_ac5915bd9536b0ec445a0360245133bf2}{next}}();}
+\DoxyCodeLine{00040\ \ \ \ \ }
+\DoxyCodeLine{00045\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_x_o_r_shift128_ac31e0d8621bda470e570ee68587e135e}{nextDouble}}();}
+\DoxyCodeLine{00046\ \ \ \ \ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_x_o_r_shift128_a710ed23f8d9d4618129904532ff357b8}{nextInt}}(\textcolor{keywordtype}{int}\ min,\ \textcolor{keywordtype}{int}\ max);}
+\DoxyCodeLine{00054\ \};}
+\DoxyCodeLine{00055\ }
+\DoxyCodeLine{00063\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_multiplicative_l_c_g_a0eb94b6d2ef447295b8a1ad176c2f92a}{MultiplicativeLCG}}\ \{}
+\DoxyCodeLine{00064\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00065\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ state;\ \ \textcolor{comment}{//\ Текущее\ состояние\ генератора}}
+\DoxyCodeLine{00066\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keyword}{constexpr}\ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ A\ =\ 6364136223846793005ULL;\ \ \textcolor{comment}{//\ Множитель}}
+\DoxyCodeLine{00067\ \ \ \ \ }
+\DoxyCodeLine{00068\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00073\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{class_multiplicative_l_c_g_a0eb94b6d2ef447295b8a1ad176c2f92a}{MultiplicativeLCG}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ seed\ =\ 123456789);}
+\DoxyCodeLine{00074\ \ \ \ \ }
+\DoxyCodeLine{00079\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ \mbox{\hyperlink{class_multiplicative_l_c_g_a2c1ff0a46943460a38a367ed507b3704}{next}}();}
+\DoxyCodeLine{00080\ \ \ \ \ }
+\DoxyCodeLine{00085\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_multiplicative_l_c_g_a28c79bbabb0cede206c74684320a1661}{nextDouble}}();}
+\DoxyCodeLine{00086\ \ \ \ \ }
+\DoxyCodeLine{00093\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_multiplicative_l_c_g_a7d8a87c831662a0233177be5bd792ac8}{nextInt}}(\textcolor{keywordtype}{int}\ min,\ \textcolor{keywordtype}{int}\ max);}
+\DoxyCodeLine{00094\ \};}
+\DoxyCodeLine{00095\ }
+\DoxyCodeLine{00103\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_lagged_fibonacci_a4dc5513ef54b99f3761671c4494b113f}{LaggedFibonacci}}\ \{}
+\DoxyCodeLine{00104\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00105\ \ \ \ \ std::vector<unsigned\ int>\ buffer;\ \ \textcolor{comment}{//\ Буфер\ для\ хранения\ предыдущих\ значений}}
+\DoxyCodeLine{00106\ \ \ \ \ \textcolor{keywordtype}{int}\ lag1,\ lag2;\ \ \textcolor{comment}{//\ Параметры\ запаздывания}}
+\DoxyCodeLine{00107\ \ \ \ \ \textcolor{keywordtype}{int}\ index;\ \ \textcolor{comment}{//\ Текущий\ индекс\ в\ буфере}}
+\DoxyCodeLine{00108\ \ \ \ \ }
+\DoxyCodeLine{00113\ \ \ \ \ \textcolor{keywordtype}{void}\ initialize(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ seed);}
+\DoxyCodeLine{00114\ \ \ \ \ }
+\DoxyCodeLine{00115\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00122\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{class_lagged_fibonacci_a4dc5513ef54b99f3761671c4494b113f}{LaggedFibonacci}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ seed\ =\ 123456789,\ \textcolor{keywordtype}{int}\ l1\ =\ 55,\ \textcolor{keywordtype}{int}\ l2\ =\ 24);}
+\DoxyCodeLine{00123\ \ \ \ \ }
+\DoxyCodeLine{00128\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_lagged_fibonacci_af124ce5c8a61b33ff013031bfd484fbe}{next}}();}
+\DoxyCodeLine{00129\ \ \ \ \ }
+\DoxyCodeLine{00134\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_lagged_fibonacci_a8d140c3df14bf6c320d6037f0cc9b37e}{nextDouble}}();}
+\DoxyCodeLine{00135\ \ \ \ \ }
+\DoxyCodeLine{00142\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_lagged_fibonacci_a9aa92d530379bfa0107b154be76023dd}{nextInt}}(\textcolor{keywordtype}{int}\ min,\ \textcolor{keywordtype}{int}\ max);}
+\DoxyCodeLine{00143\ \};}
+\DoxyCodeLine{00144\ }
+\DoxyCodeLine{00152\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_mersenne_twister_ab2bfbfabe80c227c7e35306f3f0382b7}{MersenneTwister}}\ \{}
+\DoxyCodeLine{00153\ \textcolor{keyword}{private}:}
+\DoxyCodeLine{00154\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ state[312];}
+\DoxyCodeLine{00155\ \ \ \ \ \textcolor{keywordtype}{int}\ index;\ \ \textcolor{comment}{//\ Текущий\ индекс\ в\ состоянии}}
+\DoxyCodeLine{00156\ \ \ \ \ }
+\DoxyCodeLine{00160\ \ \ \ \ \textcolor{keywordtype}{void}\ twist();}
+\DoxyCodeLine{00161\ \ \ \ \ }
+\DoxyCodeLine{00162\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00167\ \ \ \ \ \textcolor{keyword}{explicit}\ \mbox{\hyperlink{class_mersenne_twister_ab2bfbfabe80c227c7e35306f3f0382b7}{MersenneTwister}}(\textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{int}\ seed\ =\ 123456789);}
+\DoxyCodeLine{00168\ \ \ \ \ }
+\DoxyCodeLine{00173\ \ \ \ \ \textcolor{keywordtype}{unsigned}\ \textcolor{keywordtype}{long}\ \textcolor{keywordtype}{long}\ \mbox{\hyperlink{class_mersenne_twister_aba0f73c6eafe2e61f9978ab5dc0176bf}{next}}();}
+\DoxyCodeLine{00174\ \ \ \ \ }
+\DoxyCodeLine{00179\ \ \ \ \ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_mersenne_twister_afadfc6d9e6d03f526491dc9e6e11d711}{nextDouble}}();}
+\DoxyCodeLine{00180\ \ \ \ \ }
+\DoxyCodeLine{00187\ \ \ \ \ \textcolor{keywordtype}{int}\ \mbox{\hyperlink{class_mersenne_twister_a528ee5c7aba9b3727db0866c12c5cbf6}{nextInt}}(\textcolor{keywordtype}{int}\ min,\ \textcolor{keywordtype}{int}\ max);}
+\DoxyCodeLine{00188\ \};}
+\DoxyCodeLine{00189\ }
+\DoxyCodeLine{00190\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

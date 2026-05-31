@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
@@ -6,46 +8,647 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
-#include <direct.h>
-#else
-#include <sys/stat.h>
-#include <sys/types.h>
-#endif
-
-
-#include "generators.h"
-#include "nist_diehard.h"
-#include "stats.h"
-
 using namespace std;
-
-namespace
-{
 
 const int kNumSamples = 20;
 const int kSampleSize = 1000;
 const int kRangeMin = 0;
-const int kRangeMax = 5999; // размах 6000 >= 5000
+const int kRangeMax = 5999;
 const int kChi2Bins = 10;
-const int kNistWordCount = 65536; // 2^16 слов -> ~2 млн бит для тестов
+const int kNistWordCount = 65536;
 
-void ensureOutDir(const string &dir)
+enum GeneratorId
 {
-#ifdef _WIN32
-    _mkdir(dir.c_str());
-#else
-    mkdir(dir.c_str(), 0755);
-#endif
+    GEN_LCG_MODIFIED = 0,
+    GEN_QUADRATIC = 1,
+    GEN_MWC = 2
+};
+
+struct SampleStats
+{
+    double mean;
+    double stddev;
+    double cvPercent;
+    uint32_t observedMin;
+    uint32_t observedMax;
+    uint32_t observedSpan;
+};
+
+struct Chi2Result
+{
+    int bins;
+    double chi2Statistic;
+    double criticalValue05;
+    bool passedUniform05;
+};
+
+struct NistTestResult
+{
+    string testName;
+    double pValue;
+    bool passed;
+};
+
+static uint64_t g_lcgState = 1;
+static uint64_t g_quadState = 1;
+static uint32_t g_mwcZ = 2463534242u;
+static uint32_t g_mwcW = 521288629u;
+
+string generatorName(GeneratorId id)
+{
+    switch (id)
+    {
+    case GEN_LCG_MODIFIED:
+        return "LCG_modified_XOR";
+    case GEN_QUADRATIC:
+        return "Quadratic_congruential";
+    case GEN_MWC:
+        return "MWC_custom";
+    default:
+        return "Unknown";
+    }
+}
+
+uint32_t mixBits(uint32_t x)
+{
+    x ^= x >> 16;
+    x *= 0x7feb352du;
+    x ^= x >> 15;
+    x *= 0x846ca68bu;
+    x ^= x >> 16;
+    return x;
+}
+
+void seedLcg(uint64_t seed)
+{
+    g_lcgState = (seed == 0) ? 1ULL : seed;
+}
+
+uint32_t nextLcgRaw()
+{
+    const uint64_t a = 1103515245ULL;
+    const uint64_t c = 12345ULL;
+    const uint64_t m = 2147483648ULL;
+    g_lcgState = (a * g_lcgState + c) % m;
+    return static_cast<uint32_t>(g_lcgState & 0x7fffffffu);
+}
+
+uint32_t nextLcgModified()
+{
+    uint32_t a = nextLcgRaw();
+    uint32_t b = nextLcgRaw();
+    return a ^ (b << 16 | (b >> 16));
+}
+
+void seedQuad(uint64_t seed)
+{
+    g_quadState = (seed == 0) ? 1ULL : (seed % 900000000ULL + 1ULL);
+}
+
+uint64_t mulMod(uint64_t a, uint64_t b, uint64_t m)
+{
+    uint64_t res = 0;
+    a %= m;
+    b %= m;
+    while (b != 0)
+    {
+        if (b & 1ULL)
+            res = (res + a) % m;
+        a = (a * 2ULL) % m;
+        b >>= 1ULL;
+    }
+    return res;
+}
+
+uint32_t nextQuadratic()
+{
+    const uint64_t m = 2147483647ULL;
+    const uint64_t a = 12345ULL;
+    const uint64_t b = 6789ULL;
+    const uint64_t c = 101112ULL;
+
+    uint64_t x = g_quadState % m;
+    uint64_t x2 = mulMod(x, x, m);
+    uint64_t t = mulMod(a, x2, m);
+    t = (t + mulMod(b, x, m)) % m;
+    t = (t + c) % m;
+    g_quadState = t;
+    return static_cast<uint32_t>(t);
+}
+
+void seedMwc(uint64_t seed)
+{
+    g_mwcZ = static_cast<uint32_t>(seed ^ (seed >> 32));
+    g_mwcW = static_cast<uint32_t>((seed * 1103515245ULL + 12345ULL) >> 16);
+
+    if (g_mwcZ == 0)
+        g_mwcZ = 2463534242u;
+    if (g_mwcW == 0)
+        g_mwcW = 521288629u;
+}
+
+uint32_t nextMwc()
+{
+    g_mwcZ = 36969u * (g_mwcZ & 65535u) + (g_mwcZ >> 16);
+    g_mwcW = 18000u * (g_mwcW & 65535u) + (g_mwcW >> 16);
+    return (g_mwcZ << 16) + (g_mwcW & 65535u);
+}
+
+uint32_t nextRawValue(GeneratorId id)
+{
+    switch (id)
+    {
+    case GEN_LCG_MODIFIED:
+        return nextLcgModified();
+    case GEN_QUADRATIC:
+        return nextQuadratic();
+    case GEN_MWC:
+        return nextMwc();
+    default:
+        return 0;
+    }
+}
+
+void seedGenerator(GeneratorId id, uint64_t seed)
+{
+    switch (id)
+    {
+    case GEN_LCG_MODIFIED:
+        seedLcg(seed);
+        break;
+    case GEN_QUADRATIC:
+        seedQuad(seed);
+        break;
+    case GEN_MWC:
+        seedMwc(seed);
+        break;
+    default:
+        break;
+    }
+}
+
+uint32_t toRange(uint32_t raw, int rangeMin, int rangeMax)
+{
+    const uint64_t span = static_cast<uint64_t>(rangeMax) - rangeMin + 1;
+    uint64_t v = static_cast<uint64_t>(mixBits(raw));
+    v = (v * span) >> 32;
+    return static_cast<uint32_t>(rangeMin + static_cast<int>(v));
+}
+
+void generateSample(GeneratorId id, int sampleId, int n, int rangeMin, int rangeMax,
+                    vector<uint32_t> &out)
+{
+    out.clear();
+    out.reserve(static_cast<size_t>(n));
+
+    uint64_t seed = 1000003ULL * static_cast<uint64_t>(sampleId + 1)
+                    + 7919ULL * static_cast<uint64_t>(id);
+    if (id == GEN_LCG_MODIFIED)
+        seed ^= 0x9E3779B97F4A7C15ULL;
+
+    seedGenerator(id, seed);
+    for (int i = 0; i < n; ++i)
+        out.push_back(toRange(nextRawValue(id), rangeMin, rangeMax));
+}
+
+void generateLongStream(GeneratorId id, uint64_t seed, int count, vector<uint32_t> &out)
+{
+    out.clear();
+    out.reserve(static_cast<size_t>(count));
+
+    seedGenerator(id, seed);
+    for (int i = 0; i < count; ++i)
+        out.push_back(mixBits(nextRawValue(id)));
+}
+
+SampleStats computeSampleStats(const vector<uint32_t> &data)
+{
+    SampleStats s;
+    s.mean = 0;
+    s.stddev = 0;
+    s.cvPercent = 0;
+    s.observedMin = 0;
+    s.observedMax = 0;
+    s.observedSpan = 0;
+
+    if (data.empty())
+        return s;
+
+    s.observedMin = data[0];
+    s.observedMax = data[0];
+
+    double sum = 0;
+    for (uint32_t v : data)
+    {
+        sum += static_cast<double>(v);
+        if (v < s.observedMin)
+            s.observedMin = v;
+        if (v > s.observedMax)
+            s.observedMax = v;
+    }
+
+    s.mean = sum / static_cast<double>(data.size());
+    s.observedSpan = s.observedMax - s.observedMin + 1;
+
+    if (data.size() == 1)
+        return s;
+
+    double sq = 0;
+    for (uint32_t v : data)
+    {
+        double d = static_cast<double>(v) - s.mean;
+        sq += d * d;
+    }
+
+    s.stddev = sqrt(sq / static_cast<double>(data.size() - 1));
+    if (fabs(s.mean) > 1e-12)
+        s.cvPercent = (s.stddev / s.mean) * 100.0;
+
+    return s;
+}
+
+static const double g_chi2Crit05[61] = {
+    0.0,    3.841,  5.991,  7.815,  9.488,  11.070, 12.592, 14.067, 15.507, 16.919, 18.307,
+    19.675, 21.026, 22.362, 23.685, 24.996, 26.296, 27.587, 28.869, 30.144, 31.410,
+    32.671, 33.924, 35.172, 36.415, 37.652, 38.885, 40.113, 41.337, 42.557, 43.773,
+    44.985, 46.194, 47.400, 48.602, 49.802, 50.998, 52.192, 53.384, 54.572, 55.758,
+    56.942, 58.124, 59.304, 60.481, 61.656, 62.830, 64.001, 65.171, 66.339, 67.505,
+    68.669, 69.832, 70.993, 72.153, 73.311, 74.468, 75.624, 76.778, 77.931, 79.082};
+
+double chiSquareCritical05(int df)
+{
+    if (df <= 0)
+        return 0;
+    if (df <= 60)
+        return g_chi2Crit05[df];
+
+    const double z = 1.6448536269514722;
+    return static_cast<double>(df) + z * sqrt(2.0 * static_cast<double>(df));
+}
+
+Chi2Result chiSquareUniform(const vector<uint32_t> &data, int rangeMin, int rangeMax, int bins)
+{
+    Chi2Result r;
+    r.bins = bins;
+    r.chi2Statistic = 0;
+    r.criticalValue05 = 0;
+    r.passedUniform05 = false;
+
+    if (data.empty() || bins < 2 || rangeMax < rangeMin)
+        return r;
+
+    const int span = rangeMax - rangeMin + 1;
+    vector<int> observed(static_cast<size_t>(bins), 0);
+    const double expected = static_cast<double>(data.size()) / static_cast<double>(bins);
+
+    for (uint32_t v : data)
+    {
+        int x = static_cast<int>(v);
+        if (x < rangeMin)
+            x = rangeMin;
+        if (x > rangeMax)
+            x = rangeMax;
+
+        int idx = static_cast<int>((static_cast<long long>(x - rangeMin) * bins) / span);
+        if (idx < 0)
+            idx = 0;
+        if (idx >= bins)
+            idx = bins - 1;
+        observed[static_cast<size_t>(idx)]++;
+    }
+
+    for (int i = 0; i < bins; ++i)
+    {
+        double diff = static_cast<double>(observed[static_cast<size_t>(i)]) - expected;
+        r.chi2Statistic += (diff * diff) / expected;
+    }
+
+    int df = bins - 1;
+    r.criticalValue05 = chiSquareCritical05(df);
+    r.passedUniform05 = (r.chi2Statistic <= r.criticalValue05);
+    return r;
+}
+
+double chiSquarePValueApprox(double chi2, int df)
+{
+    if (df <= 0)
+        return 0.0;
+
+    double a = pow(chi2 / static_cast<double>(df), 1.0 / 3.0);
+    double b = 1.0 - 2.0 / (9.0 * static_cast<double>(df));
+    double c = sqrt(2.0 / (9.0 * static_cast<double>(df)));
+    double z = (a - b) / c;
+    double p = 0.5 * erfc(z / sqrt(2.0));
+
+    if (p < 0.0)
+        p = 0.0;
+    if (p > 1.0)
+        p = 1.0;
+    return p;
+}
+
+void bitsFromUint32Stream(const vector<uint32_t> &words, vector<int> &bits)
+{
+    bits.clear();
+    bits.reserve(words.size() * 32u);
+
+    for (uint32_t v : words)
+    {
+        for (int b = 0; b < 32; ++b)
+            bits.push_back(static_cast<int>((v >> b) & 1u));
+    }
+}
+
+void testFrequency(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_Frequency";
+    r.pValue = 0;
+    r.passed = false;
+
+    int n = static_cast<int>(bits.size());
+    if (n < 100)
+        return;
+
+    double s = 0;
+    for (int b : bits)
+        s += (2.0 * b - 1.0);
+
+    double sObs = fabs(s) / sqrt(static_cast<double>(n));
+    r.pValue = erfc(sObs / sqrt(2.0));
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void testBlockFrequency(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_BlockFrequency_M128";
+    r.pValue = 0;
+    r.passed = false;
+
+    const int blockSize = 128;
+    int n = static_cast<int>(bits.size());
+    if (n < blockSize)
+        return;
+
+    int blocks = n / blockSize;
+    double chi2 = 0;
+    for (int i = 0; i < blocks; ++i)
+    {
+        int ones = 0;
+        for (int j = 0; j < blockSize; ++j)
+            ones += bits[i * blockSize + j];
+
+        double pi = static_cast<double>(ones) / static_cast<double>(blockSize);
+        double diff = pi - 0.5;
+        chi2 += 4.0 * blockSize * diff * diff;
+    }
+
+    r.pValue = chiSquarePValueApprox(chi2, blocks);
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void testRuns(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_Runs";
+    r.pValue = 0;
+    r.passed = false;
+
+    int n = static_cast<int>(bits.size());
+    if (n < 100)
+        return;
+
+    int ones = 0;
+    for (int b : bits)
+        ones += b;
+
+    double pi = static_cast<double>(ones) / static_cast<double>(n);
+    double tau = 2.0 / sqrt(static_cast<double>(n));
+    if (fabs(pi - 0.5) >= tau)
+    {
+        out.push_back(r);
+        return;
+    }
+
+    int runs = 1;
+    for (int i = 1; i < n; ++i)
+    {
+        if (bits[i] != bits[i - 1])
+            runs++;
+    }
+
+    double num = fabs(static_cast<double>(runs) - 2.0 * n * pi * (1.0 - pi));
+    double den = 2.0 * sqrt(2.0 * n) * pi * (1.0 - pi);
+    r.pValue = erfc(num / den);
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void testCumulativeSums(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_CumulativeSums_forward";
+    r.pValue = 0;
+    r.passed = false;
+
+    int n = static_cast<int>(bits.size());
+    if (n < 100)
+        return;
+
+    double zMax = 0;
+    double sum = 0;
+    for (int b : bits)
+    {
+        sum += (2.0 * b - 1.0);
+        zMax = max(zMax, fabs(sum));
+    }
+
+    double zObs = zMax / sqrt(static_cast<double>(n));
+    auto phi = [](double x) -> double { return 0.5 * erfc(-x / sqrt(2.0)); };
+
+    double p = 0;
+    for (int k = -4; k <= 4; ++k)
+    {
+        double a = (4.0 * k + 1.0) * zObs;
+        double b = (4.0 * k - 1.0) * zObs;
+        p += phi(a) - phi(b);
+    }
+
+    r.pValue = 1.0 - p;
+    if (r.pValue < 0.0 || r.pValue > 1.0)
+        r.pValue = 0.0;
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void testSerial2(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_Serial_m2_nonoverlap";
+    r.pValue = 0;
+    r.passed = false;
+
+    int n = static_cast<int>(bits.size());
+    if (n < 32)
+        return;
+
+    int counts[4] = {0, 0, 0, 0};
+    int pairs = n / 2;
+    for (int i = 0; i + 1 < n; i += 2)
+    {
+        int code = bits[i] * 2 + bits[i + 1];
+        counts[code]++;
+    }
+
+    double expected = static_cast<double>(pairs) / 4.0;
+    double chi2 = 0;
+    for (int i = 0; i < 4; ++i)
+    {
+        double diff = counts[i] - expected;
+        chi2 += (diff * diff) / expected;
+    }
+
+    r.pValue = chiSquarePValueApprox(chi2, 3);
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void testLongestRunOnes(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_LongestRunOnes_M128";
+    r.pValue = 0;
+    r.passed = false;
+
+    const int blockSize = 128;
+    int n = static_cast<int>(bits.size());
+    if (n < blockSize)
+        return;
+
+    int blocks = n / blockSize;
+    int counts[6] = {0, 0, 0, 0, 0, 0};
+    const double prob[6] = {0.117403, 0.242955, 0.249363, 0.175177, 0.102701, 0.112401};
+
+    for (int block = 0; block < blocks; ++block)
+    {
+        int best = 0;
+        int cur = 0;
+        for (int i = 0; i < blockSize; ++i)
+        {
+            if (bits[block * blockSize + i] == 1)
+            {
+                cur++;
+                if (cur > best)
+                    best = cur;
+            }
+            else
+            {
+                cur = 0;
+            }
+        }
+
+        if (best <= 4)
+            counts[0]++;
+        else if (best == 5)
+            counts[1]++;
+        else if (best == 6)
+            counts[2]++;
+        else if (best == 7)
+            counts[3]++;
+        else if (best == 8)
+            counts[4]++;
+        else
+            counts[5]++;
+    }
+
+    double chi2 = 0;
+    for (int i = 0; i < 6; ++i)
+    {
+        double expected = blocks * prob[i];
+        double diff = counts[i] - expected;
+        chi2 += (diff * diff) / expected;
+    }
+
+    r.pValue = chiSquarePValueApprox(chi2, 5);
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+int patternCode(const vector<int> &bits, int start, int len)
+{
+    int n = static_cast<int>(bits.size());
+    int code = 0;
+    for (int i = 0; i < len; ++i)
+        code = code * 2 + bits[(start + i) % n];
+    return code;
+}
+
+double entropyPhi(const vector<int> &bits, int len)
+{
+    int n = static_cast<int>(bits.size());
+    int patterns = 1 << len;
+    vector<int> counts(static_cast<size_t>(patterns), 0);
+
+    for (int i = 0; i < n; ++i)
+        counts[static_cast<size_t>(patternCode(bits, i, len))]++;
+
+    double phi = 0;
+    for (int c : counts)
+    {
+        if (c == 0)
+            continue;
+        double p = static_cast<double>(c) / static_cast<double>(n);
+        phi += p * log(p);
+    }
+    return phi;
+}
+
+void testApproximateEntropy(const vector<int> &bits, vector<NistTestResult> &out)
+{
+    NistTestResult r;
+    r.testName = "NIST_ApproximateEntropy_m2";
+    r.pValue = 0;
+    r.passed = false;
+
+    int n = static_cast<int>(bits.size());
+    if (n < 100)
+        return;
+
+    double apEn = entropyPhi(bits, 2) - entropyPhi(bits, 3);
+    double chi2 = 2.0 * n * (log(2.0) - apEn);
+
+    r.pValue = chiSquarePValueApprox(chi2, 2);
+    r.passed = (r.pValue >= 0.01);
+    out.push_back(r);
+}
+
+void runNistTests(const vector<uint32_t> &words, vector<NistTestResult> &out)
+{
+    vector<int> bits;
+    bitsFromUint32Stream(words, bits);
+
+    out.clear();
+    testFrequency(bits, out);
+    testBlockFrequency(bits, out);
+    testRuns(bits, out);
+    testCumulativeSums(bits, out);
+    testSerial2(bits, out);
+    testLongestRunOnes(bits, out);
+    testApproximateEntropy(bits, out);
 }
 
 double benchGenerator(GeneratorId id, int n)
 {
     vector<uint32_t> tmp;
     tmp.reserve(static_cast<size_t>(n));
+
     auto t0 = chrono::high_resolution_clock::now();
     generateLongStream(id, 123456789ULL, n, tmp);
     auto t1 = chrono::high_resolution_clock::now();
+
     chrono::duration<double, milli> ms = t1 - t0;
     return ms.count();
 }
@@ -54,48 +657,51 @@ double benchStdMt19937(int n)
 {
     mt19937 gen(123456789u);
     uniform_int_distribution<uint32_t> dist(0u, 4294967295u);
-    auto t0 = chrono::high_resolution_clock::now();
+
     volatile uint32_t sink = 0;
+    auto t0 = chrono::high_resolution_clock::now();
     for (int i = 0; i < n; ++i)
         sink ^= dist(gen);
     auto t1 = chrono::high_resolution_clock::now();
-    chrono::duration<double, milli> ms = t1 - t0;
+
     (void)sink;
+    chrono::duration<double, milli> ms = t1 - t0;
     return ms.count();
 }
 
-} // namespace
-
-/**
- * @brief Точка входа ЛР3: выборки, статистика, chi^2, NIST-подобные тесты, замеры времени.
- */
 int main()
 {
     const string outDir = "out";
-    ensureOutDir(outDir);
 
     ofstream fStats(outDir + "/sample_stats.csv");
     ofstream fChi(outDir + "/chi2_results.csv");
     ofstream fNist(outDir + "/nist_diehard_results.csv");
     ofstream fPerf(outDir + "/performance.csv");
+    ofstream fSummary(outDir + "/summary_results.csv");
 
-    if (!fStats || !fChi || !fNist || !fPerf)
+    if (!fStats || !fChi || !fNist || !fPerf || !fSummary)
     {
         cerr << "Cannot open output CSV files in folder '" << outDir << "'\n";
         return 1;
     }
 
-    fStats << "generator_id,sample_id,n,range_min,range_max,mean,stddev,cv\n";
+    fStats << "generator_id,sample_id,n,range_min,range_max,observed_min,observed_max,observed_span,mean,stddev,cv\n";
     fChi << "generator_id,sample_id,bins,chi2,critical_value_05,passed\n";
     fNist << "generator_id,test_name,p_value,passed,notes\n";
     fPerf << "generator_id,n,time_ms\n";
+    fSummary << "generator_id,chi2_passed,chi2_total,nist_passed,nist_total,min_observed_span,avg_mean,avg_stddev,avg_cv\n";
 
     vector<uint32_t> sample;
 
     for (int gid = 0; gid <= 2; ++gid)
     {
-        const GeneratorId gen = static_cast<GeneratorId>(gid);
-        const string gname = generatorName(gen);
+        GeneratorId gen = static_cast<GeneratorId>(gid);
+        string gname = generatorName(gen);
+        int chiPassed = 0;
+        uint32_t minObservedSpan = 0xffffffffu;
+        double sumMean = 0;
+        double sumStddev = 0;
+        double sumCv = 0;
 
         for (int s = 0; s < kNumSamples; ++s)
         {
@@ -104,23 +710,41 @@ int main()
             Chi2Result chi = chiSquareUniform(sample, kRangeMin, kRangeMax, kChi2Bins);
 
             fStats << gname << "," << s << "," << kSampleSize << "," << kRangeMin << "," << kRangeMax
+                   << "," << st.observedMin << "," << st.observedMax << "," << st.observedSpan
                    << "," << st.mean << "," << st.stddev << "," << st.cvPercent << "\n";
 
             fChi << gname << "," << s << "," << chi.bins << "," << chi.chi2Statistic << ","
                  << chi.criticalValue05 << "," << (chi.passedUniform05 ? 1 : 0) << "\n";
+
+            if (chi.passedUniform05)
+                chiPassed++;
+            if (st.observedSpan < minObservedSpan)
+                minObservedSpan = st.observedSpan;
+            sumMean += st.mean;
+            sumStddev += st.stddev;
+            sumCv += st.cvPercent;
         }
 
         vector<uint32_t> longStream;
-        generateLongStream(gen, 42424242ULL + static_cast<uint64_t>(gid) * 1000003ULL, kNistWordCount,
-                           longStream);
+        generateLongStream(gen, 42424242ULL + static_cast<uint64_t>(gid) * 1000003ULL,
+                           kNistWordCount, longStream);
+
         vector<NistTestResult> nistRes;
-        runNistForGenerator(gname, longStream, nistRes);
+        runNistTests(longStream, nistRes);
+
+        int nistPassed = 0;
         for (const auto &tr : nistRes)
         {
-            fNist << gname << "," << tr.testName << "," << tr.pValue << "," << (tr.passed ? 1 : 0)
-                  << ","
-                  << "NIST_STS_style\n";
+            fNist << gname << "," << tr.testName << "," << tr.pValue << ","
+                  << (tr.passed ? 1 : 0) << ",NIST_STS_style\n";
+            if (tr.passed)
+                nistPassed++;
         }
+
+        fSummary << gname << "," << chiPassed << "," << kNumSamples << ","
+                 << nistPassed << "," << nistRes.size() << "," << minObservedSpan << ","
+                 << sumMean / kNumSamples << "," << sumStddev / kNumSamples << ","
+                 << sumCv / kNumSamples << "\n";
     }
 
     const vector<long long> sizes = {1000,     2000,     4000,     8000,     16000,    32000,
@@ -128,20 +752,18 @@ int main()
 
     for (long long n : sizes)
     {
-        const int ni = static_cast<int>(n);
+        int ni = static_cast<int>(n);
         for (int gid = 0; gid <= 2; ++gid)
         {
-            const GeneratorId gen = static_cast<GeneratorId>(gid);
-            const string gname = generatorName(gen);
-            const double ms = benchGenerator(gen, ni);
-            fPerf << gname << "," << ni << "," << ms << "\n";
+            GeneratorId gen = static_cast<GeneratorId>(gid);
+            fPerf << generatorName(gen) << "," << ni << "," << benchGenerator(gen, ni) << "\n";
         }
-        const double msStd = benchStdMt19937(ni);
-        fPerf << "std_mt19937," << ni << "," << msStd << "\n";
+        fPerf << "std_mt19937," << ni << "," << benchStdMt19937(ni) << "\n";
     }
 
     cout << "Done. CSV files written to '" << outDir << "/'\n";
-    cout << "Generators: LCG_modified_XOR, Quadratic_congruential, MWC_custom + std_mt19937 in performance.csv\n";
+    cout << "NIST-like tests per generator: 7\n";
+    cout << "Build is now one-file style: main.cpp only\n";
 
     return 0;
 }

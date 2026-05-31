@@ -1,0 +1,35 @@
+\doxysection{perf\+\_\+test.\+h}
+\hypertarget{perf__test_8h_source}{}\label{perf__test_8h_source}\mbox{\hyperlink{perf__test_8h}{Go to the documentation of this file.}}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{00001\ }
+\DoxyCodeLine{00005\ }
+\DoxyCodeLine{00006\ \textcolor{preprocessor}{\#ifndef\ PERF\_TEST\_H}}
+\DoxyCodeLine{00007\ \textcolor{preprocessor}{\#define\ PERF\_TEST\_H}}
+\DoxyCodeLine{00008\ }
+\DoxyCodeLine{00009\ \textcolor{preprocessor}{\#include\ <vector>}}
+\DoxyCodeLine{00010\ \textcolor{preprocessor}{\#include\ <string>}}
+\DoxyCodeLine{00011\ \textcolor{preprocessor}{\#include\ <functional>}}
+\DoxyCodeLine{00012\ }
+\DoxyCodeLine{00017\ \textcolor{keyword}{struct\ }\mbox{\hyperlink{struct_speed_result}{SpeedResult}}\ \{}
+\DoxyCodeLine{00018\ \ \ \ \ \textcolor{keywordtype}{int}\ size;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Размер\ выборки}}
+\DoxyCodeLine{00019\ \ \ \ \ std::string\ generatorName;\ \ \textcolor{comment}{//\ Название\ генератора}}
+\DoxyCodeLine{00020\ \ \ \ \ \textcolor{keywordtype}{double}\ timeMs;\ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Время\ в\ миллисекундах}}
+\DoxyCodeLine{00021\ \};}
+\DoxyCodeLine{00022\ }
+\DoxyCodeLine{00027\ \textcolor{keyword}{class\ }\mbox{\hyperlink{class_performance_test}{PerformanceTest}}\ \{}
+\DoxyCodeLine{00028\ \textcolor{keyword}{public}:}
+\DoxyCodeLine{00035\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{double}\ \mbox{\hyperlink{class_performance_test_a1aef20a8e2087618b211ab6127c73058}{measureTime}}(std::function<\textcolor{keywordtype}{double}()>\ generator,\ \textcolor{keywordtype}{int}\ count);}
+\DoxyCodeLine{00036\ \ \ \ \ }
+\DoxyCodeLine{00043\ \ \ \ \ \textcolor{keyword}{static}\ std::vector<SpeedResult>\ \mbox{\hyperlink{class_performance_test_a5742c38ff9ece2c574def9e1dfe29390}{measureAll}}(}
+\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<int>\&\ sizes,}
+\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ std::vector<std::pair<std::string,\ std::function<\textcolor{keywordtype}{double}()>>>\&\ generators}
+\DoxyCodeLine{00046\ \ \ \ \ );}
+\DoxyCodeLine{00047\ \ \ \ \ }
+\DoxyCodeLine{00053\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_performance_test_ac9cdc8fc245b94d1aa1d8d953ee1224b}{saveToCSV}}(\textcolor{keyword}{const}\ std::vector<SpeedResult>\&\ results,\ \textcolor{keyword}{const}\ std::string\&\ filename);}
+\DoxyCodeLine{00054\ \ \ \ \ }
+\DoxyCodeLine{00059\ \ \ \ \ \textcolor{keyword}{static}\ \textcolor{keywordtype}{void}\ \mbox{\hyperlink{class_performance_test_ae8b554ba62d60c49e3804bd3c22e82f8}{printSummary}}(\textcolor{keyword}{const}\ std::vector<SpeedResult>\&\ results);}
+\DoxyCodeLine{00060\ \};}
+\DoxyCodeLine{00061\ }
+\DoxyCodeLine{00062\ \textcolor{preprocessor}{\#endif}}
+
+\end{DoxyCode}

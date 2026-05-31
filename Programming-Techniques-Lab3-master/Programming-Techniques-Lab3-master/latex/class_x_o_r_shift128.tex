@@ -1,0 +1,104 @@
+\doxysection{XORShift128 Class Reference}
+\hypertarget{class_x_o_r_shift128}{}\label{class_x_o_r_shift128}\index{XORShift128@{XORShift128}}
+
+
+Генератор на основе XOR-\/сдвигов  
+
+
+
+
+{\ttfamily \#include $<$rnd\+\_\+generators.\+h$>$}
+
+\doxysubsubsection*{Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{class_x_o_r_shift128_a6587e13faca112fe448e6b84bd4a0f73}{XORShift128}} (unsigned int seed=123456789)
+\begin{DoxyCompactList}\small\item\em Конструктор \end{DoxyCompactList}\item 
+unsigned int \mbox{\hyperlink{class_x_o_r_shift128_ac5915bd9536b0ec445a0360245133bf2}{next}} ()
+\begin{DoxyCompactList}\small\item\em Генерация 32-\/битного числа \end{DoxyCompactList}\item 
+double \mbox{\hyperlink{class_x_o_r_shift128_ac31e0d8621bda470e570ee68587e135e}{next\+Double}} ()
+\begin{DoxyCompactList}\small\item\em Генерация числа с плавающей точкой \end{DoxyCompactList}\item 
+int \mbox{\hyperlink{class_x_o_r_shift128_a710ed23f8d9d4618129904532ff357b8}{next\+Int}} (int min, int max)
+\begin{DoxyCompactList}\small\item\em Генерация целого числа в заданном диапазоне \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Генератор на основе XOR-\/сдвигов 
+
+Модификация оригинального алгоритма\+: использует 4 состояния вместо 3, что увеличивает период с 2\texorpdfstring{$^\wedge$}{\string^}96 до 2\texorpdfstring{$^\wedge$}{\string^}128-\/1 
+
+\label{doc-constructors}
+\Hypertarget{class_x_o_r_shift128_doc-constructors}
+\doxysubsection{Constructor \& Destructor Documentation}
+\Hypertarget{class_x_o_r_shift128_a6587e13faca112fe448e6b84bd4a0f73}\index{XORShift128@{XORShift128}!XORShift128@{XORShift128}}
+\index{XORShift128@{XORShift128}!XORShift128@{XORShift128}}
+\doxysubsubsection{\texorpdfstring{XORShift128()}{XORShift128()}}
+{\footnotesize\ttfamily \label{class_x_o_r_shift128_a6587e13faca112fe448e6b84bd4a0f73} 
+XORShift128\+::\+XORShift128 (\begin{DoxyParamCaption}\item[{unsigned int}]{seed}{ = {\ttfamily 123456789}}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [explicit]}}
+
+
+
+Конструктор 
+
+
+\begin{DoxyParams}{Parameters}
+{\em seed} & Начальное значение (по умолчанию 123456789) \\
+\hline
+\end{DoxyParams}
+
+
+\label{doc-func-members}
+\Hypertarget{class_x_o_r_shift128_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_x_o_r_shift128_ac5915bd9536b0ec445a0360245133bf2}\index{XORShift128@{XORShift128}!next@{next}}
+\index{next@{next}!XORShift128@{XORShift128}}
+\doxysubsubsection{\texorpdfstring{next()}{next()}}
+{\footnotesize\ttfamily \label{class_x_o_r_shift128_ac5915bd9536b0ec445a0360245133bf2} 
+unsigned int XORShift128\+::next (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация 32-\/битного числа 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, UINT32\+\_\+\+MAX\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_x_o_r_shift128_ac31e0d8621bda470e570ee68587e135e}\index{XORShift128@{XORShift128}!nextDouble@{nextDouble}}
+\index{nextDouble@{nextDouble}!XORShift128@{XORShift128}}
+\doxysubsubsection{\texorpdfstring{nextDouble()}{nextDouble()}}
+{\footnotesize\ttfamily \label{class_x_o_r_shift128_ac31e0d8621bda470e570ee68587e135e} 
+double XORShift128\+::next\+Double (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Генерация числа с плавающей точкой 
+
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}0, 1\mbox{]} 
+\end{DoxyReturn}
+\Hypertarget{class_x_o_r_shift128_a710ed23f8d9d4618129904532ff357b8}\index{XORShift128@{XORShift128}!nextInt@{nextInt}}
+\index{nextInt@{nextInt}!XORShift128@{XORShift128}}
+\doxysubsubsection{\texorpdfstring{nextInt()}{nextInt()}}
+{\footnotesize\ttfamily \label{class_x_o_r_shift128_a710ed23f8d9d4618129904532ff357b8} 
+int XORShift128\+::next\+Int (\begin{DoxyParamCaption}\item[{int}]{min}{, }\item[{int}]{max}{}\end{DoxyParamCaption})}
+
+
+
+Генерация целого числа в заданном диапазоне 
+
+
+\begin{DoxyParams}{Parameters}
+{\em min} & Минимальное значение \\
+\hline
+{\em max} & Максимальное значение \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Псевдослучайное число в диапазоне \mbox{[}min, max\mbox{]} 
+\end{DoxyReturn}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{rnd__generators_8h}{rnd\+\_\+generators.\+h}}\item 
+\mbox{\hyperlink{rnd__generators_8cpp}{rnd\+\_\+generators.\+cpp}}\end{DoxyCompactItemize}

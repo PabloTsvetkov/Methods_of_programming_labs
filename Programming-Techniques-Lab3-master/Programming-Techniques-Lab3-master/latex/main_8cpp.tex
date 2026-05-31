@@ -1,0 +1,60 @@
+\doxysection{main.\+cpp File Reference}
+\hypertarget{main_8cpp}{}\label{main_8cpp}\index{main.cpp@{main.cpp}}
+
+
+Главный модуль лабораторной работы №3.  
+
+
+{\ttfamily \#include "{}rnd\+\_\+generators.\+h"{}}\newline
+{\ttfamily \#include "{}statistic\+\_\+tests.\+h"{}}\newline
+{\ttfamily \#include "{}perf\+\_\+test.\+h"{}}\newline
+{\ttfamily \#include $<$iostream$>$}\newline
+{\ttfamily \#include $<$iomanip$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+int \mbox{\hyperlink{main_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}{main}} ()
+\begin{DoxyCompactList}\small\item\em Главная функция программы \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{main_8cpp_aba6cb037db93cd395e97699fab1e022e}\label{main_8cpp_aba6cb037db93cd395e97699fab1e022e} 
+const int {\bfseries NUM\+\_\+\+SAMPLES} = 20
+\item 
+\Hypertarget{main_8cpp_abb438dd06eaa3add6a90ac8aae07eb3a}\label{main_8cpp_abb438dd06eaa3add6a90ac8aae07eb3a} 
+const int {\bfseries SAMPLE\+\_\+\+SIZE} = 5000
+\item 
+\Hypertarget{main_8cpp_afc43fcd8f8d615bacba68a9ef8e7ee54}\label{main_8cpp_afc43fcd8f8d615bacba68a9ef8e7ee54} 
+const int {\bfseries NUM\+\_\+\+BINS} = 20
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Главный модуль лабораторной работы №3. 
+
+Выполняет\+:
+\begin{DoxyItemize}
+\item Генерацию 20 выборок по 5000 элементов каждым методом
+\item Расчёт среднего, отклонения и коэффициента вариации
+\item Проверку на равномерность (критерий Хи-\/квадрат)
+\item Проверку на случайность (5 тестов NIST)
+\item Замер скорости генерации от 1000 до 1 млн элементов 
+\end{DoxyItemize}
+
+\label{doc-func-members}
+\Hypertarget{main_8cpp_doc-func-members}
+\doxysubsection{Function Documentation}
+\Hypertarget{main_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4}\index{main.cpp@{main.cpp}!main@{main}}
+\index{main@{main}!main.cpp@{main.cpp}}
+\doxysubsubsection{\texorpdfstring{main()}{main()}}
+{\footnotesize\ttfamily \label{main_8cpp_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+
+
+Главная функция программы 
+
+\begin{DoxyReturn}{Returns}
+Код возврата (0 -\/ успешное выполнение) 
+\end{DoxyReturn}

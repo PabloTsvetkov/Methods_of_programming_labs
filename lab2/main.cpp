@@ -8,8 +8,6 @@
 
 using namespace std;
 
-// ==================== APARTMENT ====================
-
 /**
  * @struct Apartment
  * @brief Данные о квартире жилого комплекса.
@@ -63,7 +61,7 @@ void readFromFile(const string &filename, vector<Apartment> &apartments)
     file.close();
 }
 
-// ==================== LINEAR SEARCH ====================
+// Линейный поиск
 
 /**
  * @brief Линейный поиск всех квартир по ФИО владельца.
@@ -80,9 +78,7 @@ vector<Apartment> linearSearch(const vector<Apartment> &a, const string &key)
     return result;
 }
 
-// ==================== BST ====================
-// при вставке равные ключи идут вправо, поэтому все дубликаты
-// образуют правую цепочку и searchAll находит их за O(k*log n)
+// Бинарное дерево поиска
 
 /**
  * @struct BSTNode
@@ -133,17 +129,26 @@ BSTNode *bstSearch(BSTNode *node, const string &key)
  * @param key Искомый ключ.
  * @return Вектор всех найденных квартир.
  */
+void bstSearchAllRec(BSTNode *node, const string &key, vector<Apartment> &result)
+{
+    if (node == nullptr) return;
+
+    if (key < node->key)
+        bstSearchAllRec(node->left, key, result);
+    else if (key > node->key)
+        bstSearchAllRec(node->right, key, result);
+    else
+    {
+        result.push_back(node->value);
+        bstSearchAllRec(node->left, key, result);
+        bstSearchAllRec(node->right, key, result);
+    }
+}
+
 vector<Apartment> bstSearchAll(BSTNode *root, const string &key)
 {
     vector<Apartment> result;
-    BSTNode *tmp = root;
-    while (tmp)
-    {
-        BSTNode *cur = bstSearch(tmp, key);
-        if (!cur) break;
-        result.push_back(cur->value);
-        tmp = cur->right;
-    }
+    bstSearchAllRec(root, key, result);
     return result;
 }
 
@@ -159,7 +164,7 @@ void bstFree(BSTNode *node)
     delete node;
 }
 
-// ==================== RB TREE ====================
+// Красно-черное дерево
 
 /**
  * @brief Цвет узла красно-черного дерева.
@@ -193,7 +198,7 @@ void rotateLeft(RBNode *&root, RBNode *x)
     y->parent = x->parent;
     if (x->parent == NIL)       root = y;
     else if (x == x->parent->left) x->parent->left = y;
-    else                           x->parent->right = y;
+    else x->parent->right = y;
     y->left = x;
     x->parent = y;
 }
@@ -209,9 +214,9 @@ void rotateRight(RBNode *&root, RBNode *x)
     x->left = y->right;
     if (y->right != NIL) y->right->parent = x;
     y->parent = x->parent;
-    if (x->parent == NIL)        root = y;
+    if (x->parent == NIL) root = y;
     else if (x == x->parent->right) x->parent->right = y;
-    else                            x->parent->left = y;
+    else x->parent->left = y;
     y->right = x;
     x->parent = y;
 }
@@ -324,17 +329,26 @@ RBNode *rbSearch(RBNode *node, const string &key)
  * @param key Искомый ключ.
  * @return Вектор всех найденных квартир.
  */
+void rbSearchAllRec(RBNode *node, const string &key, vector<Apartment> &result)
+{
+    if (node == NIL) return;
+
+    if (key < node->key)
+        rbSearchAllRec(node->left, key, result);
+    else if (key > node->key)
+        rbSearchAllRec(node->right, key, result);
+    else
+    {
+        result.push_back(node->value);
+        rbSearchAllRec(node->left, key, result);
+        rbSearchAllRec(node->right, key, result);
+    }
+}
+
 vector<Apartment> rbSearchAll(RBNode *root, const string &key)
 {
     vector<Apartment> result;
-    RBNode *tmp = root;
-    while (tmp != NIL)
-    {
-        RBNode *cur = rbSearch(tmp, key);
-        if (cur == NIL) break;
-        result.push_back(cur->value);
-        tmp = cur->right;
-    }
+    rbSearchAllRec(root, key, result);
     return result;
 }
 
@@ -350,8 +364,7 @@ void rbFree(RBNode *node)
     delete node;
 }
 
-// ==================== HASH TABLE ====================
-// метод цепочек, polynomial hash (P=31)
+// хэш таблица
 
 const int TABLE_SIZE = 100003; /**< Размер хэш-таблицы (простое число) */
 
@@ -435,8 +448,6 @@ void hashClear()
     collisionCount = 0;
 }
 
-// ==================== MEASURE ====================
-
 /**
  * @brief Загружает данные, строит все структуры и замеряет время поиска.
  *
@@ -481,7 +492,26 @@ void RunSearch(long n)
     for (auto &apt : apartments)
         mm.insert({apt.owner, apt});
 
-    cout << endl << "n=" << n << "  collisions=" << collisionCount << endl;
+    int linearCount = (int)linearSearch(apartments, key).size();
+    int bstCount = (int)bstSearchAll(bstRoot, key).size();
+    int rbCount = (int)rbSearchAll(rbRoot, key).size();
+    int hashCount = (int)hashSearchAll(key).size();
+
+    int mmCount = 0;
+    auto checkRange = mm.equal_range(key);
+    for (auto it = checkRange.first; it != checkRange.second; ++it)
+        mmCount++;
+
+    cout << endl << "n=" << n << "  collisions=" << collisionCount << "  found=" << linearCount << endl;
+    if (linearCount != bstCount || linearCount != rbCount || linearCount != hashCount || linearCount != mmCount)
+    {
+        cout << "Warning: different result counts: "
+             << "linear=" << linearCount << " "
+             << "bst=" << bstCount << " "
+             << "rbt=" << rbCount << " "
+             << "hash=" << hashCount << " "
+             << "multimap=" << mmCount << endl;
+    }
 
     float t;
 
@@ -561,6 +591,9 @@ int main()
 
     for (int i = 0; i < (int)sizes.size(); i++)
         RunSearch(sizes[i]);
+
+    hashClear();
+    delete NIL;
 
     return 0;
 }

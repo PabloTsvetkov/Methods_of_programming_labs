@@ -1,0 +1,25 @@
+size,generator,time_ms
+1000,XORShift-128,0.012
+1000,Multiplicative LCG,0.0148
+1000,Lagged Fibonacci,0.0299
+1000,Mersenne Twister,0.0283
+10000,XORShift-128,0.0905
+10000,Multiplicative LCG,0.1321
+10000,Lagged Fibonacci,0.2531
+10000,Mersenne Twister,0.2486
+50000,XORShift-128,0.4823
+50000,Multiplicative LCG,0.8313
+50000,Lagged Fibonacci,1.2928
+50000,Mersenne Twister,1.2987
+100000,XORShift-128,0.9377
+100000,Multiplicative LCG,1.3472
+100000,Lagged Fibonacci,2.5787
+100000,Mersenne Twister,2.8256
+500000,XORShift-128,4.725
+500000,Multiplicative LCG,7.2739
+500000,Lagged Fibonacci,13.308
+500000,Mersenne Twister,12.7024
+1000000,XORShift-128,9.9028
+1000000,Multiplicative LCG,14.1192
+1000000,Lagged Fibonacci,26.8654
+1000000,Mersenne Twister,24.8428

@@ -1,43 +1,62 @@
-# ЛР3 — запуск
+# ЛР3 - запуск
 
-## Сборка (MinGW / g++)
+## Сборка и запуск C++
 
-Из папки `lab3`:
+Код теперь сделан в стиле `lab1` и `lab2`: вся программа находится в одном файле `main.cpp`.
 
-```bash
-g++ -std=c++17 -O2 main.cpp generators.cpp stats.cpp nist_diehard.cpp -o lab3
-```
-
-Запуск:
+Из папки `lab3` (перед запуском должна существовать папка `out/` — в репозитории она уже есть):
 
 ```bash
+g++ -std=c++17 -O2 main.cpp -o lab3
 ./lab3
 ```
 
-На Windows:
+Если используется MSYS2 UCRT64 на Windows:
 
 ```bash
+C:\msys64\usr\bin\bash.exe -lc "export PATH=/ucrt64/bin:/usr/bin:$PATH; cd /c/Users/pcvet/cpp_projects/programming_methods/lab3; /ucrt64/bin/g++ -std=c++17 -O2 main.cpp -o lab3.exe; ./lab3.exe"
+```
+
+Через MSVC:
+
+```bat
+cd C:\Users\pcvet\cpp_projects\programming_methods\lab3
+cl /EHsc /std:c++17 /O2 main.cpp /Fe:lab3.exe
 lab3.exe
 ```
 
-## Сборка (MSVC, Developer Command Prompt)
+## Построение графиков
 
-```bat
-cd lab3
-cl /EHsc /std:c++17 /O2 main.cpp generators.cpp stats.cpp nist_diehard.cpp /Fe:lab3.exe
+После запуска C++ программы появятся CSV-файлы в `out/`. Чтобы построить картинки:
+
+```bash
+python plot_graphs.py
 ```
 
-## Результат
+Или откройте `graphs.ipynb` и запустите единственную ячейку.
 
-В подпапке `out/` появятся файлы:
+Картинки сохраняются в папку `out/graphs/`:
 
-- `sample_stats.csv` — среднее, stddev, CV по каждой из 20 выборок на каждый генератор
-- `chi2_results.csv` — χ² на равномерность по корзинам
-- `nist_diehard_results.csv` — 5 тестов в духе NIST STS по битовому потоку
-- `performance.csv` — время генерации (мс) для размеров 1000 … 1 000 000 для трех своих генераторов и `std::mt19937`
+- `performance.png` - скорость всех генераторов.
+- `performance_fast_generators.png` - скорость без медленного квадратичного генератора, чтобы лучше видеть быстрые методы.
+- `chi2_passed.png` - сколько выборок прошло критерий Пирсона.
+- `nist_passed.png` - сколько NIST-like тестов прошло.
+- `observed_span.png` - фактический размах значений, с линией требования `5000`.
 
-Графики в Excel строите по `performance.csv` (ось X — `n`, ось Y — `time_ms`, серии по `generator_id`).
+## Файлы результата
 
-## Примечание
+- `sample_stats.csv` - среднее, стандартное отклонение, коэффициент вариации, `observed_min`, `observed_max`, `observed_span`.
+- `chi2_results.csv` - проверка равномерности критерием Пирсона.
+- `nist_diehard_results.csv` - 7 упрощенных NIST-like тестов по битовому потоку.
+- `performance.csv` - время генерации от `1000` до `1000000`.
+- `summary_results.csv` - короткая сводка по генераторам.
 
-Запускайте программу из каталога `lab3`, чтобы относительный путь `out/` создавался рядом с исполняемым файлом (или укажите рабочую папку в IDE на `lab3`).
+## Что говорить на защите
+
+В программе три собственных генератора:
+
+- `LCG_modified_XOR` - линейный конгруэнтный генератор, где два соседних значения дополнительно смешиваются через XOR и сдвиг.
+- `Quadratic_congruential` - квадратичный конгруэнтный генератор по формуле `x(n+1) = (a*x(n)^2 + b*x(n) + c) mod m`.
+- `MWC_custom` - multiply-with-carry: два состояния обновляются с переносом и объединяются в одно 32-битное число.
+
+Функция `mixBits()` находится после основной формулы генератора. Она не является отдельным генератором, а только лучше перемешивает биты перед переводом числа в диапазон `0..5999`.

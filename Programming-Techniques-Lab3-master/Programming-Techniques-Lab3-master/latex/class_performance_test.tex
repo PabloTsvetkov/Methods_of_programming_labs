@@ -1,0 +1,108 @@
+\doxysection{Performance\+Test Class Reference}
+\hypertarget{class_performance_test}{}\label{class_performance_test}\index{PerformanceTest@{PerformanceTest}}
+
+
+Класс для тестирования производительности ГПСЧ  
+
+
+
+
+{\ttfamily \#include $<$perf\+\_\+test.\+h$>$}
+
+\doxysubsubsection*{Static Public Member Functions}
+\begin{DoxyCompactItemize}
+\item 
+static double \mbox{\hyperlink{class_performance_test_a1aef20a8e2087618b211ab6127c73058}{measure\+Time}} (std\+::function$<$ double()$>$ generator, int count)
+\begin{DoxyCompactList}\small\item\em Замер времени генерации N чисел \end{DoxyCompactList}\item 
+static std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ \mbox{\hyperlink{class_performance_test_a5742c38ff9ece2c574def9e1dfe29390}{measure\+All}} (const std\+::vector$<$ int $>$ \&sizes, const std\+::vector$<$ std\+::pair$<$ std\+::string, std\+::function$<$ double()$>$ $>$ $>$ \&generators)
+\begin{DoxyCompactList}\small\item\em Замер скорости для всех генераторов при разных размерах \end{DoxyCompactList}\item 
+static void \mbox{\hyperlink{class_performance_test_ac9cdc8fc245b94d1aa1d8d953ee1224b}{save\+To\+CSV}} (const std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ \&results, const std\+::string \&filename)
+\begin{DoxyCompactList}\small\item\em Сохранение результатов в CSV файл \end{DoxyCompactList}\item 
+static void \mbox{\hyperlink{class_performance_test_ae8b554ba62d60c49e3804bd3c22e82f8}{print\+Summary}} (const std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ \&results)
+\begin{DoxyCompactList}\small\item\em Вывод сводной таблицы скоростей \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Класс для тестирования производительности ГПСЧ 
+
+\label{doc-func-members}
+\Hypertarget{class_performance_test_doc-func-members}
+\doxysubsection{Member Function Documentation}
+\Hypertarget{class_performance_test_a5742c38ff9ece2c574def9e1dfe29390}\index{PerformanceTest@{PerformanceTest}!measureAll@{measureAll}}
+\index{measureAll@{measureAll}!PerformanceTest@{PerformanceTest}}
+\doxysubsubsection{\texorpdfstring{measureAll()}{measureAll()}}
+{\footnotesize\ttfamily \label{class_performance_test_a5742c38ff9ece2c574def9e1dfe29390} 
+std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ Performance\+Test\+::measure\+All (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ int $>$ \&}]{sizes}{, }\item[{const std\+::vector$<$ std\+::pair$<$ std\+::string, std\+::function$<$ double()$>$ $>$ $>$ \&}]{generators}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Замер скорости для всех генераторов при разных размерах 
+
+
+\begin{DoxyParams}{Parameters}
+{\em sizes} & Массив размеров выборок \\
+\hline
+{\em generators} & Вектор пар (название, генератор) \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Вектор результатов 
+\end{DoxyReturn}
+\Hypertarget{class_performance_test_a1aef20a8e2087618b211ab6127c73058}\index{PerformanceTest@{PerformanceTest}!measureTime@{measureTime}}
+\index{measureTime@{measureTime}!PerformanceTest@{PerformanceTest}}
+\doxysubsubsection{\texorpdfstring{measureTime()}{measureTime()}}
+{\footnotesize\ttfamily \label{class_performance_test_a1aef20a8e2087618b211ab6127c73058} 
+double Performance\+Test\+::measure\+Time (\begin{DoxyParamCaption}\item[{std\+::function$<$ double()$>$}]{generator}{, }\item[{int}]{count}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Замер времени генерации N чисел 
+
+
+\begin{DoxyParams}{Parameters}
+{\em generator} & Функция-\/генератор случайных чисел \\
+\hline
+{\em count} & Количество чисел для генерации \\
+\hline
+\end{DoxyParams}
+\begin{DoxyReturn}{Returns}
+Время в миллисекундах 
+\end{DoxyReturn}
+\Hypertarget{class_performance_test_ae8b554ba62d60c49e3804bd3c22e82f8}\index{PerformanceTest@{PerformanceTest}!printSummary@{printSummary}}
+\index{printSummary@{printSummary}!PerformanceTest@{PerformanceTest}}
+\doxysubsubsection{\texorpdfstring{printSummary()}{printSummary()}}
+{\footnotesize\ttfamily \label{class_performance_test_ae8b554ba62d60c49e3804bd3c22e82f8} 
+void Performance\+Test\+::print\+Summary (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ \&}]{results}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Вывод сводной таблицы скоростей 
+
+
+\begin{DoxyParams}{Parameters}
+{\em results} & Вектор результатов \\
+\hline
+\end{DoxyParams}
+\Hypertarget{class_performance_test_ac9cdc8fc245b94d1aa1d8d953ee1224b}\index{PerformanceTest@{PerformanceTest}!saveToCSV@{saveToCSV}}
+\index{saveToCSV@{saveToCSV}!PerformanceTest@{PerformanceTest}}
+\doxysubsubsection{\texorpdfstring{saveToCSV()}{saveToCSV()}}
+{\footnotesize\ttfamily \label{class_performance_test_ac9cdc8fc245b94d1aa1d8d953ee1224b} 
+void Performance\+Test\+::save\+To\+CSV (\begin{DoxyParamCaption}\item[{const std\+::vector$<$ \mbox{\hyperlink{struct_speed_result}{Speed\+Result}} $>$ \&}]{results}{, }\item[{const std\+::string \&}]{filename}{}\end{DoxyParamCaption})\hspace{0.3cm}{\ttfamily [static]}}
+
+
+
+Сохранение результатов в CSV файл 
+
+
+\begin{DoxyParams}{Parameters}
+{\em results} & Вектор результатов \\
+\hline
+{\em filename} & Имя файла \\
+\hline
+\end{DoxyParams}
+
+
+The documentation for this class was generated from the following files\+:\begin{DoxyCompactItemize}
+\item 
+\mbox{\hyperlink{perf__test_8h}{perf\+\_\+test.\+h}}\item 
+\mbox{\hyperlink{perf__test_8cpp}{perf\+\_\+test.\+cpp}}\end{DoxyCompactItemize}
